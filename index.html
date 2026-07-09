@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Understanding India — VAC Trivia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1b2438;
+    --navy-deep:#141b2c;
+    --vellum:#f3ecdd;
+    --vellum-soft:#ece2cc;
+    --mauve:#a9788a;
+    --mauve-deep:#8a5c6f;
+    --gold:#c9a24b;
+    --gold-soft:#e0c589;
+    --ink:#2b2416;
+    --good:#5f8a63;
+    --bad:#b1584f;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'DM Sans', sans-serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(201,162,75,0.10), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(169,120,138,0.12), transparent 45%),
+      var(--navy-deep);
+    color: var(--vellum);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding: 28px 14px 60px;
+  }
+  .app{
+    width:100%;
+    max-width:560px;
+  }
+  .masthead{
+    text-align:center;
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(201,162,75,0.35);
+  }
+  .eyebrow{
+    font-family:'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+    margin-bottom: 6px;
+  }
+  h1{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size: 38px;
+    margin: 0 0 6px;
+    color: var(--vellum);
+    letter-spacing: 0.5px;
+  }
+  .sub{
+    font-family:'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--mauve);
+    margin:0;
+  }
+
+  /* ---------- Unit select screen ---------- */
+  .unit-card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border: 1px solid rgba(201,162,75,0.28);
+    border-radius: 4px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    cursor:pointer;
+    transition: border-color .2s ease, transform .15s ease, background .2s ease;
+  }
+  .unit-card:active{ transform: scale(0.98); }
+  .unit-card:hover{ border-color: var(--gold); background: rgba(201,162,75,0.06); }
+  .unit-left{ display:flex; align-items:baseline; gap:14px; }
+  .unit-num{
+    font-family:'Cormorant Garamond', serif;
+    font-size: 30px;
+    color: var(--gold-soft);
+    font-weight:600;
+    min-width: 34px;
+  }
+  .unit-name{
+    font-family:'Cormorant Garamond', serif;
+    font-size: 21px;
+    font-weight:600;
+    color: var(--vellum);
+    line-height:1.2;
+  }
+  .unit-topics{
+    font-size:12.5px;
+    color: rgba(243,236,221,0.55);
+    margin-top:3px;
+    font-family:'DM Sans', sans-serif;
+  }
+  .unit-count{
+    font-family:'Cormorant Garamond', serif;
+    font-size: 15px;
+    color: var(--mauve);
+    white-space:nowrap;
+  }
+  .unit-progress-pill{
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    border: 1px solid var(--gold-soft);
+    color: var(--gold-soft);
+    margin-top: 6px;
+    display:inline-block;
+  }
+
+  /* ---------- Quiz screen ---------- */
+  .quiz-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom: 14px;
+  }
+  .back-link{
+    font-family:'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--gold-soft);
+    text-decoration:none;
+    cursor:pointer;
+    border:none;
+    background:none;
+    padding:6px 0;
+  }
+  .score-tag{
+    font-family:'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: var(--vellum);
+  }
+  .score-tag b{ color: var(--gold-soft); }
+
+  .progress-track{
+    width:100%;
+    height: 3px;
+    background: rgba(243,236,221,0.12);
+    border-radius: 3px;
+    margin-bottom: 22px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background: linear-gradient(90deg, var(--mauve), var(--gold));
+    transition: width .3s ease;
+  }
+
+  .q-eyebrow{
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--mauve);
+    margin-bottom: 10px;
+  }
+  .q-text{
+    font-family:'Cormorant Garamond', serif;
+    font-size: 25px;
+    line-height:1.32;
+    color: var(--vellum);
+    margin: 0 0 24px;
+    font-weight:600;
+  }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap: 11px;
+    margin-bottom: 22px;
+  }
+  .option{
+    text-align:left;
+    background: rgba(243,236,221,0.04);
+    border: 1px solid rgba(243,236,221,0.18);
+    color: var(--vellum);
+    font-family:'DM Sans', sans-serif;
+    font-size: 15.5px;
+    padding: 14px 16px;
+    border-radius: 3px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .option:active{ transform: scale(0.99); }
+  .option:not(.disabled):hover{ border-color: var(--gold-soft); background: rgba(201,162,75,0.07); }
+  .opt-letter{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size: 16px;
+    color: var(--gold-soft);
+    min-width: 20px;
+  }
+  .option.correct{
+    border-color: var(--good);
+    background: rgba(95,138,99,0.18);
+  }
+  .option.correct .opt-letter{ color: var(--good); }
+  .option.wrong{
+    border-color: var(--bad);
+    background: rgba(177,88,79,0.18);
+  }
+  .option.wrong .opt-letter{ color: var(--bad); }
+  .option.disabled{ cursor:default; }
+
+  .feedback{
+    font-family:'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 16px;
+    min-height: 22px;
+    margin-bottom: 16px;
+    color: var(--gold-soft);
+  }
+  .feedback.wrong-text{ color: var(--mauve); }
+
+  .next-btn{
+    width:100%;
+    padding: 14px;
+    background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+    color: var(--navy-deep);
+    border:none;
+    border-radius: 3px;
+    font-family:'DM Sans', sans-serif;
+    font-weight:700;
+    font-size: 14.5px;
+    letter-spacing: 0.5px;
+    cursor:pointer;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .2s ease;
+  }
+  .next-btn.show{ opacity:1; pointer-events:auto; }
+  .next-btn:active{ transform: scale(0.99); }
+
+  /* ---------- Result screen ---------- */
+  .result-wrap{ text-align:center; padding: 30px 10px; }
+  .result-score{
+    font-family:'Cormorant Garamond', serif;
+    font-size: 64px;
+    color: var(--gold-soft);
+    font-weight:700;
+    line-height:1;
+    margin-bottom: 6px;
+  }
+  .result-total{
+    font-family:'Cormorant Garamond', serif;
+    font-size: 20px;
+    color: var(--mauve);
+    margin-bottom: 22px;
+  }
+  .result-msg{
+    font-family:'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--vellum);
+    margin-bottom: 30px;
+  }
+  .result-actions{ display:flex; flex-direction:column; gap:10px; }
+  .btn-outline{
+    padding: 13px;
+    background: transparent;
+    border: 1px solid var(--gold-soft);
+    color: var(--gold-soft);
+    border-radius: 3px;
+    font-family:'DM Sans', sans-serif;
+    font-weight:600;
+    font-size: 14px;
+    cursor:pointer;
+  }
+  .btn-solid{
+    padding: 13px;
+    background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+    border: none;
+    color: var(--navy-deep);
+    border-radius: 3px;
+    font-family:'DM Sans', sans-serif;
+    font-weight:700;
+    font-size: 14px;
+    cursor:pointer;
+  }
+
+  .hidden{ display:none !important; }
+
+  footer{
+    text-align:center;
+    margin-top: 30px;
+    font-size: 11px;
+    color: rgba(243,236,221,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="masthead">
+    <div class="eyebrow">Value Added Course</div>
+    <h1>Understanding India</h1>
+    <p class="sub">250 questions, five units, one long look at the country</p>
+  </div>
+
+  <!-- UNIT SELECT SCREEN -->
+  <div id="unitScreen"></div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen" class="hidden">
+    <div class="quiz-header">
+      <button class="back-link" onclick="exitToUnits()">&larr; All units</button>
+      <div class="score-tag">Score <b id="liveScore">0</b>/<span id="liveTotal">0</span></div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="q-eyebrow" id="qEyebrow"></div>
+    <p class="q-text" id="qText"></p>
+    <div class="options" id="optionsWrap"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next question &rarr;</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="resultScreen" class="hidden">
+    <div class="result-wrap">
+      <div class="result-score" id="resultScore">0/50</div>
+      <div class="result-total" id="resultUnitName">Unit I</div>
+      <p class="result-msg" id="resultMsg"></p>
+      <div class="result-actions">
+        <button class="btn-solid" onclick="retryUnit()">Retake this unit</button>
+        <button class="btn-outline" onclick="exitToUnits()">Choose another unit</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Answer at your own pace &middot; tap to select</footer>
+</div>
+
+<script>
+const QUIZ_DATA = {"unit1": [{"q": "Which mountain range forms India's northern boundary?", "o": ["Aravalli", "Himalayas", "Vindhya", "Satpura"], "a": 1}, {"q": "The Himalayas are divided into how many parallel ranges?", "o": ["Two", "Three", "Four", "Five"], "a": 1}, {"q": "What is the innermost and highest range of the Himalayas called?", "o": ["Shiwalik", "Lesser Himalayas", "Greater Himalayas (Himadri)", "Trans-Himalayas"], "a": 2}, {"q": "Which is the highest peak of the Indian Himalayas?", "o": ["Nanda Devi", "Kangchenjunga", "Nanga Parbat", "K2"], "a": 1}, {"q": "The Shiwalik range is also known as?", "o": ["Himadri", "Outer Himalayas", "Middle Himalayas", "Purvanchal"], "a": 1}, {"q": "Which river originates from the Gangotri glacier?", "o": ["Yamuna", "Ganga", "Brahmaputra", "Indus"], "a": 1}, {"q": "The Indo-Gangetic Plain is formed mainly by which type of soil?", "o": ["Black soil", "Laterite soil", "Alluvial soil", "Red soil"], "a": 2}, {"q": "Which desert lies in the western part of India?", "o": ["Thar Desert", "Gobi Desert", "Sahara Desert", "Kalahari Desert"], "a": 0}, {"q": "The Deccan Plateau is bordered by which two ranges?", "o": ["Western and Eastern Ghats", "Aravalli and Vindhya", "Himalayas and Shiwalik", "Satpura and Vindhya"], "a": 0}, {"q": "Which is the longest river in India?", "o": ["Yamuna", "Godavari", "Ganga", "Narmada"], "a": 2}, {"q": "The Narmada and Tapi rivers flow into which sea?", "o": ["Bay of Bengal", "Arabian Sea", "Indian Ocean", "Andaman Sea"], "a": 1}, {"q": "Which plateau lies between the Aravalli and Vindhya ranges?", "o": ["Chota Nagpur Plateau", "Malwa Plateau", "Deccan Plateau", "Shillong Plateau"], "a": 1}, {"q": "The Western Ghats are also known as?", "o": ["Sahyadri", "Purvanchal", "Nilgiris", "Satpura"], "a": 0}, {"q": "Which is the southernmost tip of the Indian mainland?", "o": ["Kanyakumari", "Rameswaram", "Kochi", "Kavaratti"], "a": 0}, {"q": "The Brahmaputra river originates from which region?", "o": ["Nepal", "Tibet", "Bhutan", "Sikkim"], "a": 1}, {"q": "Which coastal plain lies along the Arabian Sea?", "o": ["Coromandel Coast", "Konkan Coast", "Northern Circars", "Utkal Plain"], "a": 1}, {"q": "Sundarbans, the largest mangrove forest, lies in the delta of which rivers?", "o": ["Ganga-Brahmaputra", "Godavari-Krishna", "Indus-Sutlej", "Narmada-Tapi"], "a": 0}, {"q": "As per recent estimates, India is the ____ most populous country in the world.", "o": ["Second", "First", "Third", "Fourth"], "a": 1}, {"q": "Which state has the highest population in India?", "o": ["Maharashtra", "Bihar", "Uttar Pradesh", "West Bengal"], "a": 2}, {"q": "Which is the most densely populated state/UT in India?", "o": ["Delhi", "Bihar", "West Bengal", "Kerala"], "a": 0}, {"q": "What does 'demographic dividend' refer to?", "o": ["Ageing population", "Large working-age population", "Gender imbalance", "Rural-urban gap"], "a": 1}, {"q": "Migration from rural to urban areas is primarily driven by?", "o": ["Better employment opportunities", "Cooler climate", "Lower population", "Agricultural surplus"], "a": 0}, {"q": "Which factor is NOT a determinant of population distribution?", "o": ["Climate", "Soil fertility", "Availability of water", "Political party in power"], "a": 3}, {"q": "The Census of India is conducted every how many years?", "o": ["5 years", "10 years", "15 years", "20 years"], "a": 1}, {"q": "Which state in India has shown a notably low population growth rate in recent decades?", "o": ["Kerala", "Bihar", "Uttar Pradesh", "Madhya Pradesh"], "a": 0}, {"q": "Internal migration within India is mostly of which type?", "o": ["International", "Rural to urban", "Urban to rural", "Seasonal only"], "a": 1}, {"q": "Which region of India has low population density due to harsh terrain?", "o": ["Gangetic plains", "Arunachal Pradesh", "Kerala coast", "Punjab plains"], "a": 1}, {"q": "Sex ratio in demography refers to?", "o": ["Birth rate per year", "Number of females per 1000 males", "Number of children per family", "Death rate per year"], "a": 1}, {"q": "Urbanization in India has been most rapid in which type of areas?", "o": ["Hilly regions", "Metropolitan and industrial regions", "Desert regions", "Forested regions"], "a": 1}, {"q": "Which of these is a push factor for migration?", "o": ["Better job prospects in the city", "Lack of employment in the village", "Good schools in the city", "Better healthcare in the city"], "a": 1}, {"q": "Which state is known for the festival of Bihu?", "o": ["Assam", "Punjab", "Gujarat", "Kerala"], "a": 0}, {"q": "Onam is the harvest festival of which state?", "o": ["Tamil Nadu", "Kerala", "Karnataka", "Andhra Pradesh"], "a": 1}, {"q": "Pongal is primarily celebrated in which state?", "o": ["Tamil Nadu", "West Bengal", "Rajasthan", "Odisha"], "a": 0}, {"q": "Baisakhi marks the harvest festival in which state?", "o": ["Punjab", "Maharashtra", "Goa", "Sikkim"], "a": 0}, {"q": "Durga Puja is most elaborately celebrated in which state?", "o": ["West Bengal", "Gujarat", "Haryana", "Himachal Pradesh"], "a": 0}, {"q": "Which festival marks the victory of good over evil and involves burning effigies of Ravana?", "o": ["Diwali", "Dussehra", "Holi", "Navratri"], "a": 1}, {"q": "The traditional attire 'Mundu' is worn in which state?", "o": ["Kerala", "Rajasthan", "Punjab", "Assam"], "a": 0}, {"q": "The 'Phulkari' embroidery tradition belongs to which state?", "o": ["Punjab", "Odisha", "Karnataka", "Sikkim"], "a": 0}, {"q": "Which staple food is commonly associated with South Indian cuisine?", "o": ["Rice and sambar", "Wheat rotis and rajma", "Makki di roti", "Litti chokha"], "a": 0}, {"q": "'Dhokla' is a traditional dish from which state?", "o": ["Gujarat", "Bihar", "Assam", "Nagaland"], "a": 0}, {"q": "The 'Bihu' dance is associated with which crop cycle?", "o": ["Sowing and harvesting of rice", "Cotton picking", "Tea plucking", "Wheat threshing"], "a": 0}, {"q": "Which costume is traditionally worn by women in Rajasthan?", "o": ["Ghagra-choli", "Mekhela chador", "Nauvari saree", "Sambalpuri saree"], "a": 0}, {"q": "'Litti Chokha' is a traditional dish of which state?", "o": ["Bihar", "Kerala", "Punjab", "Goa"], "a": 0}, {"q": "The 'Kanjeevaram' silk saree is a traditional craft of which state?", "o": ["Tamil Nadu", "West Bengal", "Odisha", "Gujarat"], "a": 0}, {"q": "Which festival involves the traditional lighting of earthen lamps (diyas)?", "o": ["Holi", "Diwali", "Raksha Bandhan", "Eid"], "a": 1}, {"q": "The 'Mekhela Chador' is the traditional attire of women in which state?", "o": ["Assam", "Karnataka", "Rajasthan", "Haryana"], "a": 0}, {"q": "Which culinary tradition is known for extensive use of coconut and seafood?", "o": ["Coastal Kerala cuisine", "Rajasthani cuisine", "Punjabi cuisine", "Kashmiri cuisine"], "a": 0}, {"q": "Christmas and New Year celebrations are especially prominent in which Indian state due to its history?", "o": ["Goa", "Haryana", "Rajasthan", "Bihar"], "a": 0}, {"q": "The 'Nauvari' saree, worn in a distinctive dhoti style, is traditional to which state?", "o": ["Maharashtra", "Kerala", "Punjab", "Tripura"], "a": 0}, {"q": "Which of the following is a traditional headgear worn by Rajasthani men?", "o": ["Pagdi (turban)", "Pheta", "Topi", "Dastar"], "a": 0}], "unit2": [{"q": "The Vedic Age is generally divided into which two periods?", "o": ["Early and Later Vedic period", "Bronze and Iron age", "Harappan and Post-Harappan", "Classical and Medieval"], "a": 0}, {"q": "Which Veda is the oldest of the four Vedas?", "o": ["Yajurveda", "Rigveda", "Samaveda", "Atharvaveda"], "a": 1}, {"q": "The Later Vedic period saw the rise of which social system?", "o": ["Varna/caste system", "Democracy", "Feudalism", "Monarchy only"], "a": 0}, {"q": "Who founded Buddhism?", "o": ["Mahavira", "Siddhartha Gautama", "Adi Shankaracharya", "Guru Nanak"], "a": 1}, {"q": "Buddha attained enlightenment while meditating under which tree?", "o": ["Banyan tree", "Bodhi tree", "Neem tree", "Ashoka tree"], "a": 1}, {"q": "The Four Noble Truths are a core teaching of which religion?", "o": ["Jainism", "Buddhism", "Sikhism", "Hinduism"], "a": 1}, {"q": "Who is regarded as the 24th Tirthankara of Jainism?", "o": ["Parshvanath", "Mahavira", "Rishabhanatha", "Neminath"], "a": 1}, {"q": "Jainism places the highest emphasis on which principle?", "o": ["Ahimsa (non-violence)", "Dharma", "Karma", "Moksha"], "a": 0}, {"q": "The Bhakti movement primarily emphasized?", "o": ["Ritual sacrifice", "Devotion to a personal god", "Caste hierarchy", "Military conquest"], "a": 1}, {"q": "Which Bhakti saint composed devotional songs to Lord Krishna and is associated with Rajasthan?", "o": ["Meera Bai", "Kabir", "Tulsidas", "Ramanuja"], "a": 0}, {"q": "Kabir's teachings blended ideas from which two traditions?", "o": ["Hinduism and Islam", "Buddhism and Jainism", "Sikhism and Christianity", "Vedic and Greek"], "a": 0}, {"q": "The Sufi tradition of mysticism is associated with which religion?", "o": ["Hinduism", "Islam", "Buddhism", "Jainism"], "a": 1}, {"q": "Sufi saints emphasized which core practice?", "o": ["Divine love and mysticism", "Idol worship", "Caste rituals", "Animal sacrifice"], "a": 0}, {"q": "Which famous Sufi saint's shrine (dargah) is located in Ajmer?", "o": ["Nizamuddin Auliya", "Moinuddin Chishti", "Baba Farid", "Amir Khusrau"], "a": 1}, {"q": "The 19th century Social Reform Movement primarily aimed to?", "o": ["Abolish social evils like sati and child marriage", "Promote foreign trade", "Establish new kingdoms", "Expand the Mughal empire"], "a": 0}, {"q": "Who founded the Brahmo Samaj?", "o": ["Raja Ram Mohan Roy", "Swami Vivekananda", "Dayanand Saraswati", "Jyotirao Phule"], "a": 0}, {"q": "The Arya Samaj, which promoted a return to Vedic principles, was founded by?", "o": ["Swami Dayanand Saraswati", "Raja Ram Mohan Roy", "Ishwar Chandra Vidyasagar", "Swami Vivekananda"], "a": 0}, {"q": "Who played a key role in the abolition of Sati in 1829?", "o": ["Raja Ram Mohan Roy", "Ishwar Chandra Vidyasagar", "Jyotirao Phule", "B.R. Ambedkar"], "a": 0}, {"q": "Ishwar Chandra Vidyasagar is best known for his work on?", "o": ["Widow remarriage", "Temple construction", "Military reform", "Trade policy"], "a": 0}, {"q": "'Revivalism' in 19th century India refers to?", "o": ["Rejecting all tradition entirely", "A movement to revive and reassert ancient Indian traditions", "Adopting only Western customs", "Armed rebellion"], "a": 1}, {"q": "The Ramakrishna Mission, promoting Vedanta philosophy, was founded by?", "o": ["Swami Vivekananda", "Raja Ram Mohan Roy", "Dayanand Saraswati", "Keshab Chandra Sen"], "a": 0}, {"q": "Guru Nanak, founder of Sikhism, emphasized belief in?", "o": ["Multiple gods", "One formless God", "Idol worship", "Caste distinctions"], "a": 1}, {"q": "Which text is central to Sikh religious practice?", "o": ["Guru Granth Sahib", "Bhagavad Gita", "Tripitaka", "Quran"], "a": 0}, {"q": "The Bhakti poet-saint Tulsidas is best known for authoring?", "o": ["Ramcharitmanas", "Gitanjali", "Panchatantra", "Kural"], "a": 0}, {"q": "Andal, a prominent Bhakti saint of South India, is associated with devotion to?", "o": ["Shiva", "Vishnu", "Brahma", "Indra"], "a": 1}, {"q": "Which social reformer is known for founding the Satyashodhak Samaj?", "o": ["Jyotirao Phule", "B.R. Ambedkar", "Raja Ram Mohan Roy", "Swami Vivekananda"], "a": 0}, {"q": "The Harappan civilization's town planning is best known for its?", "o": ["Grid pattern streets and drainage system", "Circular fort walls only", "Wooden houses", "Cave dwellings"], "a": 0}, {"q": "The Great Bath, a notable Harappan structure, was found at which site?", "o": ["Mohenjo-daro", "Lothal", "Kalibangan", "Dholavira"], "a": 0}, {"q": "Lothal, a Harappan site, is particularly famous for its?", "o": ["Dockyard", "Fire altars", "Rock-cut caves", "Stepwell"], "a": 0}, {"q": "Rock-cut architecture in India is best exemplified by which caves?", "o": ["Ajanta and Ellora caves", "Red Fort", "Qutub Minar", "Khajuraho temples"], "a": 0}, {"q": "The Ellora caves feature structures belonging to which religions?", "o": ["Hinduism, Buddhism and Jainism", "Only Hinduism", "Only Islam", "Only Christianity"], "a": 0}, {"q": "The Nagara style of temple architecture is predominantly found in which part of India?", "o": ["North India", "South India", "Northeast India", "Central Deccan only"], "a": 0}, {"q": "The Dravida style of temple architecture is predominantly found in?", "o": ["South India", "North India", "Kashmir", "Punjab"], "a": 0}, {"q": "The Vesara style of temple architecture is a blend of which two styles?", "o": ["Nagara and Dravida", "Indo-Islamic and Nagara", "Colonial and Dravida", "Persian and Nagara"], "a": 0}, {"q": "The Brihadeeswarar Temple, a Dravida style masterpiece, is located in?", "o": ["Thanjavur", "Madurai", "Mysore", "Hampi"], "a": 0}, {"q": "Indo-Islamic architecture is characterized by a fusion of Indian style with which other style?", "o": ["Islamic/Persian style", "Greek style", "Chinese style", "Roman style"], "a": 0}, {"q": "Which structure is a famous example of Indo-Islamic architecture, begun by Qutb-ud-din Aibak?", "o": ["Qutub Minar", "Taj Mahal", "Red Fort", "Charminar"], "a": 0}, {"q": "The Taj Mahal, an Indo-Islamic masterpiece, was built by which Mughal emperor?", "o": ["Akbar", "Shah Jahan", "Aurangzeb", "Humayun"], "a": 1}, {"q": "Colonial architecture in India blended European styles with local elements, seen prominently in Mumbai's Victoria Terminus, built in which style?", "o": ["Gothic Revival", "Art Deco only", "Mughal style", "Dravidian style"], "a": 0}, {"q": "The Gothic Revival style is commonly seen in colonial buildings of which city?", "o": ["Mumbai", "Jaipur", "Patna", "Bhopal"], "a": 0}, {"q": "Ajanta cave paintings are predominantly based on themes from?", "o": ["Jataka tales of Buddhism", "Ramayana", "Mahabharata", "Puranas only"], "a": 0}, {"q": "The Ajanta caves are renowned worldwide for their?", "o": ["Mural paintings and sculptures", "Iron pillars", "Stepwells", "Sundials"], "a": 0}, {"q": "The Bengal School of Art emerged largely as a response to?", "o": ["Western academic art styles, reviving indigenous styles", "Mughal architecture", "Harappan seals", "Colonial law codes"], "a": 0}, {"q": "Who is considered a founding figure of the Bengal School of Art?", "o": ["Abanindranath Tagore", "Raja Ravi Varma", "M.F. Husain", "J. Swaminathan"], "a": 0}, {"q": "The Bengal School of Art drew inspiration from which artistic traditions?", "o": ["Mughal and Ajanta styles", "European Renaissance only", "Greek sculpture", "Chinese calligraphy only"], "a": 0}, {"q": "Nandalal Bose, a key figure of the Bengal School, illustrated which important national document?", "o": ["The Constitution of India", "The Indian Penal Code", "The Vedas", "The Panchatantra"], "a": 0}, {"q": "Dholavira, a well-planned Harappan city, is located in which present-day state?", "o": ["Gujarat", "Punjab", "Haryana", "Rajasthan"], "a": 0}, {"q": "The stepwell architectural tradition, exemplified by Rani ki Vav, developed mainly in which region?", "o": ["Gujarat", "Kerala", "Assam", "Tamil Nadu"], "a": 0}, {"q": "Which dynasty is credited with constructing the monolithic rock-cut Kailasa Temple at Ellora?", "o": ["Rashtrakuta dynasty", "Maurya dynasty", "Gupta dynasty", "Chola dynasty"], "a": 0}, {"q": "The Khajuraho temples, known for intricate sculptures, were built by which dynasty?", "o": ["Chandela dynasty", "Pallava dynasty", "Chola dynasty", "Pala dynasty"], "a": 0}], "unit3": [{"q": "The Revolt of 1857 began in which town?", "o": ["Meerut", "Delhi", "Kanpur", "Lucknow"], "a": 0}, {"q": "Who is regarded as a key leader of the 1857 revolt in Jhansi?", "o": ["Rani Lakshmibai", "Begum Hazrat Mahal", "Tantia Tope", "Nana Sahib"], "a": 0}, {"q": "The immediate cause of the Revolt of 1857 was the introduction of which cartridges?", "o": ["Enfield rifle cartridges greased with animal fat", "Wooden cartridges", "Steel cartridges", "Bamboo cartridges"], "a": 0}, {"q": "Who led the rebellion in Kanpur during the Revolt of 1857?", "o": ["Nana Sahib", "Rani Lakshmibai", "Bahadur Shah Zafar", "Mangal Pandey"], "a": 0}, {"q": "Which sepoy is credited with an early act of defiance leading up to the 1857 revolt?", "o": ["Mangal Pandey", "Tantia Tope", "Kunwar Singh", "Bakht Khan"], "a": 0}, {"q": "After the Revolt of 1857, control of India passed from the East India Company to the?", "o": ["British Crown", "Mughal Empire", "French Government", "Portuguese Crown"], "a": 0}, {"q": "Who was declared the symbolic leader of the 1857 revolt by the rebels in Delhi?", "o": ["Bahadur Shah Zafar", "Akbar II", "Shah Alam II", "Aurangzeb"], "a": 0}, {"q": "The Indian National Congress was formed in which year?", "o": ["1885", "1905", "1857", "1919"], "a": 0}, {"q": "Who founded the Indian National Congress?", "o": ["A.O. Hume", "Dadabhai Naoroji", "Surendranath Banerjee", "W.C. Bonnerjee"], "a": 0}, {"q": "Who was the first President of the Indian National Congress?", "o": ["W.C. Bonnerjee", "Dadabhai Naoroji", "A.O. Hume", "Motilal Nehru"], "a": 0}, {"q": "The early phase of the INC (1885-1905) is often called the?", "o": ["Moderate phase", "Extremist phase", "Revolutionary phase", "Gandhian phase"], "a": 0}, {"q": "Which INC leader is known as the 'Grand Old Man of India'?", "o": ["Dadabhai Naoroji", "Gopal Krishna Gokhale", "Bal Gangadhar Tilak", "Lala Lajpat Rai"], "a": 0}, {"q": "The Swadeshi Movement was launched primarily in response to which event?", "o": ["Partition of Bengal (1905)", "Jallianwala Bagh massacre", "Rowlatt Act", "Salt Tax"], "a": 0}, {"q": "The Partition of Bengal in 1905 was carried out by which Viceroy?", "o": ["Lord Curzon", "Lord Lytton", "Lord Ripon", "Lord Mountbatten"], "a": 0}, {"q": "The Swadeshi Movement encouraged Indians to?", "o": ["Boycott foreign goods and promote indigenous industries", "Join the British Army", "Migrate to Britain", "Support the partition"], "a": 0}, {"q": "Which trio of leaders, known as 'Lal-Bal-Pal', were prominent in the Swadeshi/Extremist phase?", "o": ["Lajpat Rai, Tilak, Pal", "Lakshmibai, Bose, Patel", "Lajpat Rai, Bose, Nehru", "Lala Hardayal, Bal, Pal"], "a": 0}, {"q": "The slogan 'Swaraj is my birthright' is associated with?", "o": ["Bal Gangadhar Tilak", "Mahatma Gandhi", "Subhas Chandra Bose", "Jawaharlal Nehru"], "a": 0}, {"q": "Which Gandhian movement was launched in 1920 asking Indians to withdraw cooperation from British institutions?", "o": ["Non-Cooperation Movement", "Civil Disobedience Movement", "Quit India Movement", "Khilafat Movement"], "a": 0}, {"q": "The Non-Cooperation Movement was called off by Gandhi after which incident?", "o": ["Chauri Chaura incident", "Jallianwala Bagh massacre", "Partition of Bengal", "Salt March"], "a": 0}, {"q": "The Civil Disobedience Movement was launched by Gandhi with which famous act?", "o": ["The Dandi Salt March", "The Quit India speech", "The Non-Cooperation call", "The Champaran Satyagraha"], "a": 0}, {"q": "The Dandi March took place in which year?", "o": ["1930", "1920", "1942", "1919"], "a": 0}, {"q": "Gandhi's first major Satyagraha in India was launched in which region?", "o": ["Champaran", "Dandi", "Ahmedabad", "Kheda"], "a": 0}, {"q": "The Quit India Movement was launched in which year?", "o": ["1942", "1930", "1920", "1947"], "a": 0}, {"q": "The Quit India Movement is also known by which slogan?", "o": ["Do or Die", "Swaraj is my birthright", "Inquilab Zindabad", "Jai Hind"], "a": 0}, {"q": "Who gave the call for the Quit India Movement?", "o": ["Mahatma Gandhi", "Subhas Chandra Bose", "Jawaharlal Nehru", "Sardar Patel"], "a": 0}, {"q": "Subhas Chandra Bose founded which armed force to fight for India's independence?", "o": ["Indian National Army (INA)", "Rashtriya Swayamsevak Sangh", "Ghadar Party", "Hindustan Socialist Republican Association"], "a": 0}, {"q": "The famous slogan 'Give me blood, and I shall give you freedom' was given by?", "o": ["Subhas Chandra Bose", "Bhagat Singh", "Chandrashekhar Azad", "Lala Lajpat Rai"], "a": 0}, {"q": "Subhas Chandra Bose formed a provisional government of Free India, also known as?", "o": ["Azad Hind Government", "Swaraj Sabha", "Indian Home Rule Government", "National Congress Government"], "a": 0}, {"q": "The Indian National Army (INA) fought alongside which power during World War II?", "o": ["Japan", "Britain", "United States", "Soviet Union"], "a": 0}, {"q": "Subhas Chandra Bose adopted which title, meaning 'Leader'?", "o": ["Netaji", "Mahatma", "Sardar", "Lokmanya"], "a": 0}, {"q": "India gained independence from British rule on which date?", "o": ["15 August 1947", "26 January 1950", "2 October 1947", "15 August 1950"], "a": 0}, {"q": "India's partition in 1947 led to the creation of which two independent nations?", "o": ["India and Pakistan", "India and Bangladesh", "India and Nepal", "India and Burma"], "a": 0}, {"q": "Who was the last Viceroy of British India, overseeing the transfer of power?", "o": ["Lord Mountbatten", "Lord Wavell", "Lord Linlithgow", "Lord Irwin"], "a": 0}, {"q": "The plan for partition of India in 1947 is commonly known as the?", "o": ["Mountbatten Plan", "Cripps Plan", "Cabinet Mission Plan", "Wavell Plan"], "a": 0}, {"q": "Partition of India in 1947 resulted in large-scale?", "o": ["Migration and communal violence", "Economic boom", "Peaceful transfer with no unrest", "Immediate unification"], "a": 0}, {"q": "Which leader is often referred to as the 'Iron Man of India' for his role in integrating princely states post-independence?", "o": ["Sardar Vallabhbhai Patel", "Jawaharlal Nehru", "B.R. Ambedkar", "Rajendra Prasad"], "a": 0}, {"q": "Who became independent India's first Prime Minister?", "o": ["Jawaharlal Nehru", "Mahatma Gandhi", "Sardar Patel", "Rajendra Prasad"], "a": 0}, {"q": "The Jallianwala Bagh massacre, which fueled the freedom struggle, took place in which year?", "o": ["1919", "1905", "1930", "1942"], "a": 0}, {"q": "The Jallianwala Bagh massacre occurred in which city?", "o": ["Amritsar", "Lahore", "Delhi", "Kanpur"], "a": 0}, {"q": "Bengal, partitioned in 1905, was reunited in which year following widespread protest?", "o": ["1911", "1905", "1919", "1930"], "a": 0}, {"q": "The Khilafat Movement, allied with the Non-Cooperation Movement, was led by which brothers?", "o": ["Ali Brothers (Mohammad Ali and Shaukat Ali)", "Nehru Brothers", "Chittaranjan Brothers", "Ansari Brothers"], "a": 0}, {"q": "Bhagat Singh, a revolutionary freedom fighter, was associated with which organization?", "o": ["Hindustan Socialist Republican Association", "Indian National Army", "Ghadar Party", "Muslim League"], "a": 0}, {"q": "The Rowlatt Act of 1919, which sparked widespread protest, allowed the British to?", "o": ["Detain individuals without trial", "Grant more powers to provincial legislatures", "Reduce taxes", "Expand voting rights"], "a": 0}, {"q": "Which movement is associated with the famous 'Salt Satyagraha'?", "o": ["Civil Disobedience Movement", "Non-Cooperation Movement", "Quit India Movement", "Khilafat Movement"], "a": 0}, {"q": "Chandrashekhar Azad was a revolutionary associated with which broader freedom movement phase?", "o": ["Revolutionary/Extremist movement", "Moderate Congress phase", "Gandhian non-violent phase only", "Colonial administration"], "a": 0}, {"q": "The Cabinet Mission Plan of 1946 was aimed at?", "o": ["Deciding the transfer of power and constitutional framework for India", "Annexing princely states", "Building railways", "Establishing the INA"], "a": 0}, {"q": "Who moved the historic 'Objective Resolution' in the Constituent Assembly, laying the foundation for India's Constitution?", "o": ["Jawaharlal Nehru", "B.R. Ambedkar", "Rajendra Prasad", "Sardar Patel"], "a": 0}, {"q": "The Indian Independence Act was passed by the British Parliament in which year?", "o": ["1947", "1935", "1919", "1950"], "a": 0}, {"q": "Which event is considered a major catalyst that weakened British resolve to hold India after WWII, alongside the INA trials?", "o": ["Royal Indian Navy Mutiny", "Battle of Plassey", "First War of Independence only", "Partition of Bengal"], "a": 0}, {"q": "The Government of India Act of 1935 served as a major structural basis for which later document?", "o": ["The Constitution of India", "The Indian Independence Act", "The Preamble only", "The Panchayati Raj Act"], "a": 0}], "unit4": [{"q": "The Constitution of India was adopted by the Constituent Assembly on which date?", "o": ["26 November 1949", "26 January 1950", "15 August 1947", "26 January 1949"], "a": 0}, {"q": "The Constitution of India came into effect on which date?", "o": ["26 January 1950", "26 November 1949", "15 August 1947", "2 October 1950"], "a": 0}, {"q": "26 January is celebrated in India as?", "o": ["Republic Day", "Independence Day", "Constitution Day", "Gandhi Jayanti"], "a": 0}, {"q": "26 November is observed in India as?", "o": ["Constitution Day", "Republic Day", "Independence Day", "Law Day"], "a": 0}, {"q": "Who is known as the chief architect/chairman of the Drafting Committee of the Indian Constitution?", "o": ["B.R. Ambedkar", "Jawaharlal Nehru", "Rajendra Prasad", "Sardar Patel"], "a": 0}, {"q": "Who was the first President of the Constituent Assembly?", "o": ["Dr. Rajendra Prasad", "Dr. B.R. Ambedkar", "Jawaharlal Nehru", "Sardar Patel"], "a": 0}, {"q": "The Preamble to the Indian Constitution begins with which words?", "o": ["We, the people of India", "In the name of God", "We, the citizens of India", "This Constitution declares"], "a": 0}, {"q": "The Preamble declares India to be a Sovereign, Socialist, Secular, Democratic?", "o": ["Republic", "Monarchy", "Federation only", "Union of States only"], "a": 0}, {"q": "Which words, 'Socialist' and 'Secular', were added to the Preamble by which amendment?", "o": ["42nd Amendment (1976)", "44th Amendment", "1st Amendment", "61st Amendment"], "a": 0}, {"q": "The Preamble guarantees which of the following to all citizens?", "o": ["Justice, Liberty, Equality and Fraternity", "Only Justice and Liberty", "Only Equality", "Only Fraternity"], "a": 0}, {"q": "The concept of 'Justice' in the Preamble includes which three types?", "o": ["Social, Economic and Political", "Civil, Criminal and Political", "Legal, Moral and Ethical", "Local, State and National"], "a": 0}, {"q": "The Preamble is often referred to as the?", "o": ["Soul of the Constitution", "Body of the Constitution", "Skeleton of the Constitution", "Appendix of the Constitution"], "a": 0}, {"q": "Whose famous case established that the Preamble is part of the Constitution?", "o": ["Kesavananda Bharati case", "Golaknath case", "Minerva Mills case", "Maneka Gandhi case"], "a": 0}, {"q": "The word 'Republic' in the Preamble signifies that the head of state is?", "o": ["Elected, not hereditary", "A hereditary monarch", "Appointed by the UN", "Chosen by foreign powers"], "a": 0}, {"q": "Which feature makes the Indian Constitution one of the lengthiest written constitutions in the world?", "o": ["Its detailed and comprehensive articles and schedules", "Its brevity", "Its unwritten conventions only", "Its single-page format"], "a": 0}, {"q": "India's Constitution establishes which form of government?", "o": ["Parliamentary form of government", "Presidential form of government", "Absolute monarchy", "Military government"], "a": 0}, {"q": "The Indian Constitution is often described as 'federal in form but unitary in spirit' because of its?", "o": ["Strong center with residuary powers", "Complete state autonomy", "Absence of any center", "Confederal structure"], "a": 0}, {"q": "India has a __ party system.", "o": ["Multi-party", "Single-party", "Two-party", "No-party"], "a": 0}, {"q": "The Constitution provides for an independent?", "o": ["Judiciary", "Only executive", "Only legislature", "Military tribunal"], "a": 0}, {"q": "Universal Adult Franchise under the Constitution means?", "o": ["All adult citizens have the right to vote", "Only landowners can vote", "Only educated citizens can vote", "Only men can vote"], "a": 0}, {"q": "Fundamental Rights in the Indian Constitution are enshrined in which Part?", "o": ["Part III", "Part IV", "Part II", "Part V"], "a": 0}, {"q": "How many categories of Fundamental Rights are currently recognized in the Constitution?", "o": ["Six", "Seven", "Five", "Eight"], "a": 0}, {"q": "Which Fundamental Right abolished untouchability in India?", "o": ["Right against Discrimination / Right to Equality (Article 17)", "Right to Freedom", "Right to Property", "Right to Constitutional Remedies"], "a": 0}, {"q": "Article 19 of the Constitution guarantees which right?", "o": ["Right to Freedom (speech, assembly, etc.)", "Right to Equality", "Right against Exploitation", "Right to Constitutional Remedies"], "a": 0}, {"q": "The Right to Constitutional Remedies is guaranteed under which Article?", "o": ["Article 32", "Article 21", "Article 14", "Article 19"], "a": 0}, {"q": "Article 32 is often called the?", "o": ["Heart and soul of the Constitution", "Preamble of the Constitution", "Directive Principle", "Fundamental Duty"], "a": 0}, {"q": "Which Fundamental Right guarantees protection of life and personal liberty?", "o": ["Article 21", "Article 14", "Article 25", "Article 29"], "a": 0}, {"q": "The Right to Education was added as a Fundamental Right under which Article?", "o": ["Article 21A", "Article 19", "Article 14", "Article 32"], "a": 0}, {"q": "Right against Exploitation prohibits which practices?", "o": ["Human trafficking and forced labour", "Freedom of speech", "Right to vote", "Right to property"], "a": 0}, {"q": "Right to Freedom of Religion allows citizens to?", "o": ["Freely profess, practice, and propagate religion", "Only follow the state religion", "Only practice Hinduism", "Convert others forcibly"], "a": 0}, {"q": "Cultural and Educational Rights protect the interests of?", "o": ["Minorities", "Only the majority community", "Government employees", "Foreign nationals"], "a": 0}, {"q": "Originally, which right was a Fundamental Right but was later removed and made a legal right by the 44th Amendment?", "o": ["Right to Property", "Right to Equality", "Right to Freedom", "Right to Constitutional Remedies"], "a": 0}, {"q": "Fundamental Rights can be suspended during which situation?", "o": ["A National Emergency", "Local elections", "Budget sessions", "Court vacations"], "a": 0}, {"q": "Which case is famous for establishing the 'Basic Structure Doctrine' limiting amendment of Fundamental Rights?", "o": ["Kesavananda Bharati case", "Shah Bano case", "Vishaka case", "Golaknath case only"], "a": 0}, {"q": "Fundamental Duties were added to the Indian Constitution by which amendment?", "o": ["42nd Amendment (1976)", "44th Amendment", "1st Amendment", "73rd Amendment"], "a": 0}, {"q": "Fundamental Duties are listed in which Part of the Constitution?", "o": ["Part IV-A", "Part III", "Part IV", "Part V"], "a": 0}, {"q": "Fundamental Duties were inspired by the constitution of which country?", "o": ["Soviet Union (USSR)", "United States", "United Kingdom", "Canada"], "a": 0}, {"q": "How many Fundamental Duties were originally listed when introduced in 1976?", "o": ["Ten", "Eleven", "Twelve", "Nine"], "a": 0}, {"q": "Which amendment added the 11th Fundamental Duty regarding education of children?", "o": ["86th Amendment (2002)", "42nd Amendment", "44th Amendment", "73rd Amendment"], "a": 0}, {"q": "One of the Fundamental Duties requires citizens to?", "o": ["Respect the National Flag and National Anthem", "Pay only direct taxes", "Join the armed forces", "Vote in every election"], "a": 0}, {"q": "Fundamental Duties in the Indian Constitution are?", "o": ["Morally obligatory but not legally enforceable by courts", "Legally enforceable like Fundamental Rights", "Optional government guidelines only", "Applicable only to public servants"], "a": 0}, {"q": "Which Fundamental Duty relates to protecting the environment?", "o": ["To protect and improve the natural environment", "To pay taxes honestly", "To defend the country", "To promote harmony"], "a": 0}, {"q": "Fundamental Duties encourage citizens to develop a scientific temper and spirit of?", "o": ["Inquiry and reform", "Obedience only", "Isolation", "Competition"], "a": 0}, {"q": "The Swaran Singh Committee recommended the inclusion of which part of the Constitution?", "o": ["Fundamental Duties", "Fundamental Rights", "Directive Principles", "Preamble"], "a": 0}, {"q": "Which of these is NOT one of the six Fundamental Rights currently in the Constitution?", "o": ["Right to Property", "Right to Equality", "Right to Freedom", "Right to Constitutional Remedies"], "a": 0}, {"q": "Fundamental Duties apply to?", "o": ["All citizens of India", "Only government officials", "Only members of Parliament", "Only foreign nationals residing in India"], "a": 0}, {"q": "Directive Principles of State Policy, distinct from Fundamental Rights, are found in which Part?", "o": ["Part IV", "Part III", "Part IV-A", "Part V"], "a": 0}, {"q": "Are Directive Principles of State Policy justiciable (enforceable in a court of law)?", "o": ["No, they are non-justiciable", "Yes, fully justiciable", "Only for state governments", "Only during emergencies"], "a": 0}, {"q": "Which Article empowers courts to issue writs for enforcement of Fundamental Rights?", "o": ["Article 32 and Article 226", "Article 21 only", "Article 14 only", "Article 19 only"], "a": 0}, {"q": "The Right to Equality prohibits discrimination on grounds of religion, race, caste, sex or?", "o": ["Place of birth", "Nationality of ancestors", "Political affiliation", "Marital status"], "a": 0}], "unit5": [{"q": "India follows which type of economic system?", "o": ["Mixed economy", "Purely capitalist economy", "Purely socialist economy", "Command economy"], "a": 0}, {"q": "A mixed economy combines features of which two economic systems?", "o": ["Capitalism and Socialism", "Feudalism and Capitalism", "Barter and Capitalism", "Colonialism and Socialism"], "a": 0}, {"q": "In a mixed economy, both the public sector and which other sector coexist?", "o": ["Private sector", "Cooperative sector only", "Informal sector only", "Foreign sector only"], "a": 0}, {"q": "India adopted the mixed economy model soon after?", "o": ["Independence in 1947", "The 1991 reforms", "World War II", "The 1857 revolt"], "a": 0}, {"q": "The Industrial Policy Resolution of 1948 laid the foundation for India's?", "o": ["Mixed economy framework", "Full privatization", "Complete nationalization", "Free trade policy"], "a": 0}, {"q": "Which sector in a mixed economy is primarily responsible for heavy industries and infrastructure in early independent India?", "o": ["Public sector", "Private sector", "Informal sector", "Foreign sector"], "a": 0}, {"q": "In India's mixed economy, the private sector operates mainly on the basis of?", "o": ["Profit motive", "Government directives only", "Central planning only", "Barter system"], "a": 0}, {"q": "The mixed economy model in India aimed to balance economic growth with?", "o": ["Social justice and equity", "Foreign domination", "Total state control", "Complete deregulation"], "a": 0}, {"q": "The Planning Commission of India was established in which year?", "o": ["1950", "1947", "1991", "1935"], "a": 0}, {"q": "The Planning Commission was set up to formulate India's?", "o": ["Five-Year Plans", "Annual budgets only", "Foreign policy", "Judicial reforms"], "a": 0}, {"q": "Who served as the first Chairman of the Planning Commission?", "o": ["Jawaharlal Nehru", "Sardar Patel", "B.R. Ambedkar", "Rajendra Prasad"], "a": 0}, {"q": "India's First Five-Year Plan (1951-56) primarily focused on which sector?", "o": ["Agriculture", "Heavy industry", "Services", "Information technology"], "a": 0}, {"q": "The Second Five-Year Plan, associated with P.C. Mahalanobis, emphasized?", "o": ["Rapid industrialization and heavy industries", "Agriculture only", "Foreign trade only", "Tourism"], "a": 0}, {"q": "The Planning Commission was replaced in 2015 by which body?", "o": ["NITI Aayog", "Finance Commission", "Reserve Bank of India", "Ministry of Finance"], "a": 0}, {"q": "NITI Aayog stands for?", "o": ["National Institution for Transforming India", "National Institute of Trade and Industry", "National Investment and Technology Institute", "National Income Tax Institute"], "a": 0}, {"q": "The Planning Commission functioned as a body advising the government on?", "o": ["Resource allocation and economic planning", "Foreign relations", "Judicial appointments", "Election schedules"], "a": 0}, {"q": "India's Five-Year Plans were inspired by the planning model of which country?", "o": ["Soviet Union", "United States", "United Kingdom", "Japan"], "a": 0}, {"q": "The Planning Commission was headed by the?", "o": ["Prime Minister of India as ex-officio Chairman", "President of India", "Chief Justice of India", "Finance Minister only"], "a": 0}, {"q": "A key criticism of the Planning Commission was its?", "o": ["Lack of accountability to Parliament and rigid top-down approach", "Excessive involvement of states", "Focus only on foreign investment", "Absence of any economic role"], "a": 0}, {"q": "NITI Aayog differs from the Planning Commission mainly by acting as a?", "o": ["Policy think-tank promoting cooperative federalism", "Body with financial allocation powers", "Judicial review body", "Legislative body"], "a": 0}, {"q": "India's economic reforms of 1991 are commonly referred to as?", "o": ["Liberalization, Privatization and Globalization (LPG) reforms", "Nationalization reforms", "Socialist reforms", "Command economy reforms"], "a": 0}, {"q": "The 1991 economic reforms were triggered primarily by which crisis?", "o": ["Balance of Payments crisis", "Agricultural crisis", "War with a neighboring country", "Pandemic-related crisis"], "a": 0}, {"q": "Who was the Finance Minister of India during the 1991 economic reforms?", "o": ["Dr. Manmohan Singh", "P. Chidambaram", "Yashwant Sinha", "Arun Jaitley"], "a": 0}, {"q": "Who was the Prime Minister of India when the 1991 reforms were introduced?", "o": ["P.V. Narasimha Rao", "Rajiv Gandhi", "Atal Bihari Vajpayee", "V.P. Singh"], "a": 0}, {"q": "'Liberalization' in the 1991 reforms refers to?", "o": ["Reducing government restrictions on private businesses", "Increasing government control over industries", "Banning foreign investment", "Increasing import tariffs drastically"], "a": 0}, {"q": "'Privatization' under the 1991 reforms involved?", "o": ["Reducing the role of the public sector and encouraging private enterprise", "Nationalizing private banks", "Abolishing all private companies", "Expanding the Planning Commission"], "a": 0}, {"q": "'Globalization' under the 1991 reforms aimed to?", "o": ["Integrate the Indian economy with the world economy", "Isolate India's economy from global trade", "Close all borders to foreign trade", "Restrict Indian exports"], "a": 0}, {"q": "The 1991 reforms led to a significant reduction in the?", "o": ["License Raj / industrial licensing requirements", "Right to vote", "Number of states", "Length of the Constitution"], "a": 0}, {"q": "Under the 1991 reforms, Foreign Direct Investment (FDI) in India was?", "o": ["Encouraged and liberalized", "Completely banned", "Restricted to zero", "Only allowed in agriculture"], "a": 0}, {"q": "One major outcome of the 1991 liberalization was rapid growth in which sector?", "o": ["Services and Information Technology sector", "Only agriculture", "Only mining", "Only handicrafts"], "a": 0}, {"q": "The New Industrial Policy of 1991 significantly reduced the number of industries reserved for the?", "o": ["Public sector", "Private sector", "Informal sector", "Cooperative sector"], "a": 0}, {"q": "Devaluation of the Indian rupee was one of the immediate steps taken in?", "o": ["1991 to boost exports amid the crisis", "1947 at independence", "1965 during war", "2008 financial crisis"], "a": 0}, {"q": "The 1991 reforms are widely regarded as a shift from a controlled economy to a more?", "o": ["Market-oriented economy", "Fully socialist economy", "Barter economy", "Feudal economy"], "a": 0}, {"q": "Which international financial institutions were approached by India for support during the 1991 crisis?", "o": ["IMF and World Bank", "United Nations only", "WTO only", "ASEAN"], "a": 0}, {"q": "Post-1991, India's GDP growth rate over subsequent decades generally showed a trend of?", "o": ["Significant acceleration compared to the pre-1991 period", "Sharp and continuous decline", "No change at all", "Complete stagnation"], "a": 0}, {"q": "The concept of 'Licence Raj' before 1991 referred to?", "o": ["A system requiring government licenses/permits for setting up industries", "Free market operations", "Foreign-owned industries", "Cooperative farming"], "a": 0}, {"q": "Economic planning in India before 1991 was characterized mainly by?", "o": ["Centralized planning with significant state control", "Complete free-market operation", "No government involvement", "Foreign-controlled economy"], "a": 0}, {"q": "The Public Sector Undertakings (PSUs) established in early planning years were mainly meant to?", "o": ["Build core infrastructure and heavy industries", "Focus solely on retail trade", "Compete only in agriculture", "Serve as export-only units"], "a": 0}, {"q": "India's shift towards a mixed economy sought to avoid the extremes of which two systems?", "o": ["Unregulated capitalism and total state control", "Feudalism and monarchy", "Barter and digital economy", "Colonialism and democracy"], "a": 0}, {"q": "Disinvestment, a policy pursued after 1991, refers to?", "o": ["Selling government stake in public sector enterprises", "Increasing government ownership of private firms", "Banning all foreign trade", "Nationalizing banks"], "a": 0}, {"q": "Special Economic Zones (SEZs), promoted after liberalization, are aimed at boosting?", "o": ["Exports and foreign investment", "Only domestic consumption", "Agricultural subsidies only", "Public sector monopolies"], "a": 0}, {"q": "The Twelfth and final Five-Year Plan of India ran until which year before the Planning Commission was dissolved?", "o": ["2017", "2015", "2020", "2010"], "a": 0}, {"q": "Aatmanirbhar Bharat, a more recent economic initiative, broadly emphasizes?", "o": ["Self-reliance alongside global integration", "Complete economic isolation", "Return to the Licence Raj", "Abolishing private enterprise"], "a": 0}, {"q": "The mixed economy approach allows the government to intervene mainly to correct?", "o": ["Market failures and ensure equitable growth", "Only foreign policy issues", "Judicial matters", "Cultural practices"], "a": 0}, {"q": "Which sector's liberalization after 1991 led to a boom in mobile telephony and IT services in India?", "o": ["Telecommunications and IT sector", "Agriculture sector", "Mining sector", "Handicrafts sector"], "a": 0}, {"q": "The Green Revolution, aimed at boosting agricultural output, was significantly implemented during which decade?", "o": ["1960s", "1990s", "1920s", "2000s"], "a": 0}, {"q": "Balance of Payments refers to a record of a country's?", "o": ["Economic transactions with the rest of the world", "Internal state budgets only", "Population statistics", "Literacy rates"], "a": 0}, {"q": "Structural Adjustment Programmes linked to the 1991 reforms were associated with conditions set by the?", "o": ["IMF and World Bank", "United Nations Security Council", "WTO exclusively", "ASEAN"], "a": 0}, {"q": "Economic liberalization in India led to increased competition, which generally benefited?", "o": ["Consumers through more choices and often lower prices", "Only government monopolies", "Only foreign governments", "No one"], "a": 0}, {"q": "Which sector's growth after 1991 made India a globally recognized hub for software and business process outsourcing?", "o": ["Information Technology (IT) and IT-enabled services", "Textile sector", "Handicraft sector", "Fisheries sector"], "a": 0}]};
+
+const UNIT_META = [
+  {key:"unit1", num:"I",   name:"Physical Features, Population &amp; Culture", topics:"Landscape & rivers · population · festivals, food, costume"},
+  {key:"unit2", num:"II",  name:"Religion, Art &amp; Architecture", topics:"Vedic age to Sufi & reform · temples, caves, colonial & Bengal school"},
+  {key:"unit3", num:"III", name:"Freedom Struggle", topics:"1857 · Congress & Swadeshi · Gandhian movements · Bose · Partition"},
+  {key:"unit4", num:"IV",  name:"Constitution of India", topics:"Preamble · salient features · fundamental rights & duties"},
+  {key:"unit5", num:"V",   name:"Indian Economy", topics:"Mixed economy · Planning Commission · liberalization since 1991"},
+];
+
+let state = {
+  unitKey: null,
+  questions: [],
+  order: [],
+  idx: 0,
+  score: 0,
+  answered: false,
+};
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function renderUnitScreen(){
+  const wrap = document.getElementById('unitScreen');
+  wrap.innerHTML = '';
+  UNIT_META.forEach(u=>{
+    const card = document.createElement('div');
+    card.className = 'unit-card';
+    card.onclick = ()=> startUnit(u.key);
+    card.innerHTML = `
+      <div class="unit-left">
+        <div class="unit-num">${u.num}</div>
+        <div>
+          <div class="unit-name">${u.name}</div>
+          <div class="unit-topics">${u.topics}</div>
+        </div>
+      </div>
+      <div class="unit-count">${QUIZ_DATA[u.key].length} Qs</div>
+    `;
+    wrap.appendChild(card);
+  });
+  document.getElementById('unitScreen').classList.remove('hidden');
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+}
+
+function startUnit(key){
+  state.unitKey = key;
+  state.questions = QUIZ_DATA[key];
+  state.order = shuffle([...Array(state.questions.length).keys()]);
+  state.idx = 0;
+  state.score = 0;
+  state.answered = false;
+  document.getElementById('liveTotal').textContent = state.questions.length;
+  document.getElementById('unitScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function currentUnitLabel(){
+  const meta = UNIT_META.find(u=>u.key===state.unitKey);
+  return `Unit ${meta.num}`;
+}
+
+function renderQuestion(){
+  state.answered = false;
+  const qIndex = state.order[state.idx];
+  const q = state.questions[qIndex];
+  document.getElementById('qEyebrow').textContent = `${currentUnitLabel()} · Question ${state.idx+1} of ${state.questions.length}`;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('liveScore').textContent = state.score;
+  document.getElementById('progressFill').style.width = ((state.idx)/state.questions.length*100)+'%';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('nextBtn').classList.remove('show');
+
+  const letters = ['A','B','C','D'];
+  const optWrap = document.getElementById('optionsWrap');
+  optWrap.innerHTML = '';
+  q.o.forEach((opt, i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = ()=> selectOption(i, q.a, btn);
+    optWrap.appendChild(btn);
+  });
+}
+
+function selectOption(chosenIdx, correctIdx, btnEl){
+  if(state.answered) return;
+  state.answered = true;
+  const buttons = document.querySelectorAll('#optionsWrap .option');
+  buttons.forEach((b,i)=>{
+    b.classList.add('disabled');
+    if(i===correctIdx) b.classList.add('correct');
+    if(i===chosenIdx && chosenIdx!==correctIdx) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('feedback');
+  if(chosenIdx===correctIdx){
+    state.score++;
+    fb.textContent = 'Correct.';
+    fb.className = 'feedback';
+  } else {
+    fb.textContent = 'Not quite — the right answer is highlighted above.';
+    fb.className = 'feedback wrong-text';
+  }
+  document.getElementById('liveScore').textContent = state.score;
+  document.getElementById('nextBtn').classList.add('show');
+  document.getElementById('nextBtn').textContent = (state.idx === state.questions.length-1) ? 'See my score →' : 'Next question →';
+}
+
+function nextQuestion(){
+  if(!state.answered) return;
+  state.idx++;
+  if(state.idx >= state.questions.length){
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult(){
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+  document.getElementById('progressFill').style.width='100%';
+  const total = state.questions.length;
+  document.getElementById('resultScore').textContent = `${state.score}/${total}`;
+  document.getElementById('resultUnitName').textContent = currentUnitLabel();
+  const pct = state.score/total;
+  let msg;
+  if(pct === 1) msg = "A clean sweep. Nothing left to revise here.";
+  else if(pct >= 0.8) msg = "Strong grasp — just a few gaps to close.";
+  else if(pct >= 0.6) msg = "Good foundation. Worth a second pass before the test.";
+  else if(pct >= 0.4) msg = "Getting there — this unit needs more revision time.";
+  else msg = "Treat this as a first read-through, not a test. Revise and try again.";
+  document.getElementById('resultMsg').textContent = msg;
+}
+
+function retryUnit(){
+  startUnit(state.unitKey);
+}
+
+function exitToUnits(){
+  renderUnitScreen();
+}
+
+renderUnitScreen();
+</script>
+</body>
+</html>
